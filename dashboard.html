@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRS IoT — Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+        }
+        nav {
+            background: #161b22;
+            border-bottom: 1px solid #21262d;
+            padding: 0 32px; height: 56px;
+            display: flex; align-items: center;
+            justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .nav-logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 15px; color: #58a6ff; letter-spacing: 2px;
+        }
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .nav-user { font-size: 13px; color: #8b949e; }
+        .nav-user span { color: #e6edf3; font-weight: 500; }
+        .btn-logout {
+            font-size: 12px; color: #8b949e;
+            text-decoration: none; padding: 6px 12px;
+            border: 1px solid #30363d; border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .btn-logout:hover { color: #f85149; border-color: #f85149; }
+        .container {
+            max-width: 1200px; margin: 0 auto; padding: 32px 24px;
+        }
+        .page-header { margin-bottom: 32px; }
+        .page-header h1 { font-size: 22px; font-weight: 500; color: #f0f6ff; }
+        .page-header p { color: #8b949e; font-size: 13px; margin-top: 4px; }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px; margin-bottom: 32px;
+        }
+        .kpi-card {
+            background: #161b22; border: 1px solid #21262d;
+            border-radius: 12px; padding: 20px; border-top: 3px solid;
+        }
+        .kpi-label {
+            font-size: 11px; color: #8b949e;
+            text-transform: uppercase; letter-spacing: 0.8px;
+            margin-bottom: 10px;
+        }
+        .kpi-value {
+            font-family: 'Space Mono', monospace;
+            font-size: 32px; font-weight: 700; margin-bottom: 4px;
+        }
+        .kpi-sub { font-size: 11px; color: #8b949e; }
+        .section-title {
+            font-size: 13px; color: #8b949e;
+            text-transform: uppercase; letter-spacing: 0.8px;
+            margin-bottom: 16px;
+        }
+        .usines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+        }
+        .usine-card {
+            background: #161b22; border: 1px solid #21262d;
+            border-radius: 12px; padding: 24px;
+            text-decoration: none; color: inherit;
+            display: block; transition: border-color 0.2s, transform 0.2s;
+        }
+        .usine-card:hover {
+            border-color: #3b82f6; transform: translateY(-2px);
+        }
+        .usine-header {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; margin-bottom: 20px;
+        }
+        .usine-name { font-size: 16px; font-weight: 500; color: #f0f6ff; }
+        .usine-ville { font-size: 12px; color: #8b949e; margin-top: 3px; }
+        .usine-badge {
+            font-size: 11px; padding: 4px 10px;
+            border-radius: 20px; font-weight: 500;
+            background: rgba(35,134,54,0.2); color: #3fb950;
+            border: 1px solid rgba(63,185,80,0.3);
+        }
+        .usine-trs {
+            display: flex; align-items: baseline;
+            gap: 8px; margin-bottom: 16px;
+        }
+        .usine-trs-val {
+            font-family: 'Space Mono', monospace;
+            font-size: 36px; font-weight: 700;
+        }
+        .usine-trs-label { font-size: 12px; color: #8b949e; }
+        .trs-bar-bg {
+            height: 4px; background: #21262d;
+            border-radius: 2px; margin-bottom: 16px;
+        }
+        .trs-bar { height: 4px; border-radius: 2px; }
+        .machines-list { display: flex; flex-direction: column; gap: 8px; }
+        .machine-row {
+            display: flex; justify-content: space-between;
+            align-items: center; padding: 8px 12px;
+            background: #0d1117; border-radius: 8px; font-size: 13px;
+        }
+        .machine-name { color: #8b949e; }
+        .machine-trs {
+            font-family: 'Space Mono', monospace;
+            font-size: 13px; font-weight: 700;
+        }
+        .machine-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%; margin-left: 8px;
+        }
+        .voir-detail {
+            display: flex; align-items: center;
+            justify-content: flex-end; gap: 6px;
+            margin-top: 16px; font-size: 12px; color: #58a6ff;
+        }
+        .c-green { color: #3fb950; }
+        .c-yellow { color: #d29922; }
+        .c-red { color: #f85149; }
+        .bg-green { background: #3fb950; }
+        .bg-yellow { background: #d29922; }
+        .bg-red { background: #f85149; }
+        .border-green { border-top-color: #3fb950; }
+        .border-blue { border-top-color: #58a6ff; }
+        .border-purple { border-top-color: #a371f7; }
+        .border-orange { border-top-color: #d29922; }
+    </style>
+</head>
+<body>
+<nav>
+    <div class="nav-logo">TRS · IOT</div>
+    <div class="nav-right">
+        <div class="nav-user">Connecté : <span>{{ client.nom }}</span></div>
+        <a href="/logout" class="btn-logout">Déconnexion</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>Tableau de bord — {{ client.nom }}</h1>
+        <p>Vue globale de toutes vos usines et machines</p>
+    </div>
+
+    {% set all_trs = [] %}
+    {% for usine in client.usines %}
+        {% for m in usine.machines %}
+            {% set _ = all_trs.append(m.trs) %}
+        {% endfor %}
+    {% endfor %}
+    {% set trs_moyen = (all_trs | sum / all_trs | length) | round(1) %}
+
+    <div class="kpi-grid">
+        <div class="kpi-card border-green">
+            <div class="kpi-label">TRS Moyen Global</div>
+            <div class="kpi-value {% if trs_moyen >= 85 %}c-green{% elif trs_moyen >= 70 %}c-yellow{% else %}c-red{% endif %}">
+                {{ trs_moyen }}%
+            </div>
+            <div class="kpi-sub">Objectif &gt; 85%</div>
+        </div>
+        <div class="kpi-card border-blue">
+            <div class="kpi-label">Usines actives</div>
+            <div class="kpi-value" style="color:#58a6ff;">
+                {{ client.usines | length }}
+            </div>
+            <div class="kpi-sub">Sites de production</div>
+        </div>
+        <div class="kpi-card border-purple">
+            <div class="kpi-label">Machines totales</div>
+            <div class="kpi-value" style="color:#a371f7;">
+                {{ all_trs | length }}
+            </div>
+            <div class="kpi-sub">Équipements suivis</div>
+        </div>
+        <div class="kpi-card border-orange">
+            <div class="kpi-label">Mode</div>
+            <div class="kpi-value" style="color:#d29922;font-size:18px;padding-top:8px;">
+                Simulation
+            </div>
+            <div class="kpi-sub">Capteurs IoT en attente</div>
+        </div>
+    </div>
+
+    <div class="section-title">Vos usines</div>
+    <div class="usines-grid">
+        {% for usine in client.usines %}
+            {% set trs_usine = (usine.machines | map(attribute='trs') | list | sum / usine.machines | length) | round(1) %}
+            <a href="/usine/{{ usine.id }}" class="usine-card">
+                <div class="usine-header">
+                    <div>
+                        <div class="usine-name">{{ usine.nom }}</div>
+                        <div class="usine-ville">📍 {{ usine.ville }}</div>
+                    </div>
+                    <div class="usine-badge">{{ usine.machines | length }} machines</div>
+                </div>
+                <div class="usine-trs">
+                    <div class="usine-trs-val {% if trs_usine >= 85 %}c-green{% elif trs_usine >= 70 %}c-yellow{% else %}c-red{% endif %}">
+                        {{ trs_usine }}%
+                    </div>
+                    <div class="usine-trs-label">TRS moyen</div>
+                </div>
+                <div class="trs-bar-bg">
+                    <div class="trs-bar {% if trs_usine >= 85 %}bg-green{% elif trs_usine >= 70 %}bg-yellow{% else %}bg-red{% endif %}"
+                         style="width:{{ trs_usine }}%"></div>
+                </div>
+                <div class="machines-list">
+                    {% for m in usine.machines %}
+                    <div class="machine-row">
+                        <span class="machine-name">{{ m.nom }}</span>
+                        <div style="display:flex;align-items:center;">
+                            <span class="machine-trs {% if m.trs >= 85 %}c-green{% elif m.trs >= 70 %}c-yellow{% else %}c-red{% endif %}">
+                                {{ m.trs }}%
+                            </span>
+                            <div class="machine-dot {% if m.status == 'online' %}bg-green{% else %}bg-red{% endif %}"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="voir-detail">Voir le détail →</div>
+            </a>
+        {% endfor %}
+    </div>
+</div>
+</body>
+</html>
