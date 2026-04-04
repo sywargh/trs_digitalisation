@@ -3,8 +3,12 @@ Application configuration.
 Single Responsibility: Only handles configuration values.
 """
 
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 class Config:
-    SECRET_KEY = "trs_secret_key_2026"
-    SQLALCHEMY_DATABASE_URI = "postgresql://postgres:atflmn89@localhost/trs_iot"
+    SECRET_KEY = os.environ.get("SECRET_KEY", "fallback_secret_if_not_found")
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
