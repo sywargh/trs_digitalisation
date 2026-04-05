@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRS IoT — {{ machine.nom }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; }
+        nav { background: #161b22; border-bottom: 1px solid #21262d; padding: 0 32px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .nav-logo { font-family: 'Space Mono', monospace; font-size: 15px; color: #58a6ff; letter-spacing: 2px; text-decoration: none; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+        .page-header { margin-bottom: 32px; }
+        .page-header h1 { font-size: 22px; font-weight: 500; color: #f0f6ff; }
+        .btn-back { color: #58a6ff; text-decoration: none; font-size: 13px; margin-bottom: 16px; display: inline-block; }
+        .trs-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px; margin-bottom: 32px;
+        }
+        .trs-card {
+            background: #161b22; border: 1px solid #21262d; border-radius: 12px; padding: 20px; text-align: center;
+        }
+        .trs-label { font-size: 12px; color: #8b949e; text-transform: uppercase; margin-bottom: 8px; }
+        .trs-value { font-family: 'Space Mono', monospace; font-size: 32px; font-weight: 700; color: #58a6ff; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/dashboard" class="nav-logo">TRS · IOT</a>
+</nav>
+<div class="container">
+    <a href="/usine/{{ usine.id }}" class="btn-back">← Retour à l'usine</a>
+    <div class="page-header">
+        <h1>Détail Machine : {{ machine.nom }}</h1>
+        <p>Usine : {{ usine.nom }}</p>
+    </div>
+    <div class="trs-grid">
+        <div class="trs-card" style="border-top: 3px solid #3fb950;">
+            <div class="trs-label">TRS</div>
+            <div class="trs-value" style="color: #3fb950;">{{ machine.trs }}%</div>
+        </div>
+        <div class="trs-card">
+            <div class="trs-label">TDO (Disponibilité)</div>
+            <div class="trs-value">{{ machine.tdo }}%</div>
+        </div>
+        <div class="trs-card">
+            <div class="trs-label">TP (Performance)</div>
+            <div class="trs-value">{{ machine.tp }}%</div>
+        </div>
+        <div class="trs-card">
+            <div class="trs-label">TQ (Qualité)</div>
+            <div class="trs-value">{{ machine.tq }}%</div>
+        </div>
+    </div>
+    <div style="background: #161b22; border: 1px solid #21262d; border-radius: 12px; padding: 24px;">
+        <h3 style="font-size: 14px; color: #8b949e; margin-bottom: 16px;">Capteurs IoT connectés</h3>
+        <p style="font-size: 13px; margin-bottom: 8px;">Vitesse : {{ machine.capteur_vitesse }}</p>
+        <p style="font-size: 13px; margin-bottom: 8px;">Pièces : {{ machine.capteur_pieces }}</p>
+        <p style="font-size: 13px; margin-bottom: 8px;">Disponibilité : {{ machine.capteur_dispo }}</p>
+        <p style="font-size: 13px; margin-bottom: 8px;">Qualité : {{ machine.capteur_qualite }}</p>
+    </div>
+</div>
+</body>
+</html>
