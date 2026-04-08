@@ -146,6 +146,13 @@ body {
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 
+/* ── Flex Helpers ── */
+.flex-align-center { display: flex; align-items: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+
 /* ── KPI Cards ── */
 .kpi-card {
     background: var(--bg-secondary);
@@ -288,11 +295,21 @@ body {
 .badge-green  { background: var(--green-dim);  color: var(--green); }
 .badge-yellow { background: var(--yellow-dim); color: var(--yellow); }
 .badge-red    { background: var(--red-dim);    color: var(--red); }
+.badge-live   { background: rgba(59, 130, 246, 0.1); color: var(--blue); border: 1px solid rgba(88, 166, 255, 0.3); display: flex; align-items: center; gap: 6px; }
 
 /* ── Status dot ── */
 .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .status-dot.online  { background: var(--green); box-shadow: 0 0 6px var(--green); }
 .status-dot.offline { background: var(--red); }
+.status-dot.pulse {
+    animation: pulse-animation 2s infinite;
+}
+
+@keyframes pulse-animation {
+    0% { box-shadow: 0 0 0 0px rgba(88, 166, 255, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(88, 166, 255, 0); }
+    100% { box-shadow: 0 0 0 0px rgba(88, 166, 255, 0); }
+}
 
 /* ── Tables ── */
 .data-table { width: 100%; border-collapse: collapse; }

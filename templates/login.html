@@ -299,6 +299,20 @@
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
+                                    <label>Seuil Vibration</label>
+                                    <input type="number" name="machine_seuil_vibration_0" placeholder="0.0" step="0.1">
+                                </div>
+                                <div class="form-group">
+                                    <label>Seuil Pièce CM</label>
+                                    <input type="number" name="machine_seuil_piece_cm_0" placeholder="0.0" step="0.1">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Délai entre mesures (s)</label>
+                                <input type="number" name="machine_delai_0" placeholder="60" min="1">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
                                     <label>Capteur vitesse</label>
                                     <select name="machine_capteur_vitesse_0">
                                         <option value="hall">Hall effect</option>
@@ -415,6 +429,20 @@ function addMachine() {
                 <label>Temps cycle théorique (s)</label>
                 <input type="number" name="machine_tc_${idx}" placeholder="1.2" min="0.1" step="0.1">
             </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Seuil Vibration</label>
+                <input type="number" name="machine_seuil_vibration_${idx}" placeholder="0.0" step="0.1">
+            </div>
+            <div class="form-group">
+                <label>Seuil Pièce CM</label>
+                <input type="number" name="machine_seuil_piece_cm_${idx}" placeholder="0.0" step="0.1">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Délai entre mesures (s)</label>
+            <input type="number" name="machine_delai_${idx}" placeholder="60" min="1">
         </div>
         <div class="form-row">
             <div class="form-group">

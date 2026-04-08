@@ -11,6 +11,7 @@ from flask import Blueprint, jsonify, request
 from extensions import db
 from models import Usine, Machine, TrsHistory
 from helpers import require_login, seed_demo_history
+from config import Config
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -35,6 +36,9 @@ def dashboard_data(client):
                 "id": m.id, "nom": m.nom, "status": m.status,
                 "cadence_theorique": m.cadence_theorique,
                 "trs": m.trs, "tdo": m.tdo, "tp": m.tp, "tq": m.tq,
+                "seuil_vibration": m.seuil_vibration,
+                "seuil_piece_cm": m.seuil_piece_cm,
+                "delai_mesures": m.delai_mesures,
                 "capteur_vitesse": m.capteur_vitesse,
                 "capteur_pieces": m.capteur_pieces,
                 "capteur_dispo": m.capteur_dispo,
@@ -76,6 +80,9 @@ def get_usines(client):
                 "id": m.id, "nom": m.nom,
                 "cadence_theorique": m.cadence_theorique,
                 "trs": m.trs, "status": m.status,
+                "seuil_vibration": m.seuil_vibration,
+                "seuil_piece_cm": m.seuil_piece_cm,
+                "delai_mesures": m.delai_mesures,
                 "capteur_vitesse": m.capteur_vitesse,
                 "capteur_pieces": m.capteur_pieces,
                 "capteur_dispo": m.capteur_dispo,
@@ -143,6 +150,9 @@ def add_machine(client, usine_id):
         nom=data.get("nom", "Nouvelle machine"),
         cadence_theorique=float(data.get("cadence_theorique", 50)),
         status="offline",
+        seuil_vibration=float(data.get("seuil_vibration", 0.0)),
+        seuil_piece_cm=float(data.get("seuil_piece_cm", 0.0)),
+        delai_mesures=int(data.get("delai_mesures", 60)),
         capteur_vitesse=data.get("capteur_vitesse", "simulation"),
         capteur_pieces=data.get("capteur_pieces", "simulation"),
         capteur_dispo=data.get("capteur_dispo", "simulation"),
@@ -166,6 +176,9 @@ def update_machine(client, machine_id):
     data = request.get_json()
     machine.nom = data.get("nom", machine.nom)
     machine.cadence_theorique = float(data.get("cadence_theorique", machine.cadence_theorique))
+    machine.seuil_vibration = float(data.get("seuil_vibration", machine.seuil_vibration))
+    machine.seuil_piece_cm = float(data.get("seuil_piece_cm", machine.seuil_piece_cm))
+    machine.delai_mesures = int(data.get("delai_mesures", machine.delai_mesures))
     machine.capteur_vitesse = data.get("capteur_vitesse", machine.capteur_vitesse)
     machine.capteur_pieces = data.get("capteur_pieces", machine.capteur_pieces)
     machine.capteur_dispo = data.get("capteur_dispo", machine.capteur_dispo)
@@ -186,6 +199,44 @@ def delete_machine(client, machine_id):
     db.session.commit()
     return jsonify({"status": "ok"})
 
+
+@api_bp.route("/machines/<int:machine_id>/details")
+@require_login
+def machine_details(client, machine_id):
+    machine = Machine.query.join(Usine).filter(
+        Machine.id == machine_id, Usine.client_id == client.id
+    ).first()
+    
+    if not machine:
+        return jsonify({"error": "Not found"}), 404
+        
+    # Hardcoded mock data for fields expected from Node-RED later
+    import random
+    mock_details = {
+        "pieces_ok": random.randint(1000, 2500),
+        "pieces_rebus": random.randint(5, 50),
+        "cycle_time": round(60 / machine.cadence_theorique, 2) if machine.cadence_theorique > 0 else 0,
+        "temperature": round(random.uniform(40.0, 75.0), 1),
+        "vibration": round(random.uniform(0.5, 2.5), 2),
+        "sensor_health": "Optimal" if machine.status == "online" else "Warning"
+    }
+
+    return jsonify({
+        "id": machine.id,
+        "nom": machine.nom,
+        "usine_nom": machine.usine.nom,
+        "status": machine.status,
+        "cadence_theorique": machine.cadence_theorique,
+        "trs": machine.trs,
+        "tdo": machine.tdo,
+        "tp": machine.tp,
+        "tq": machine.tq,
+        "capteur_vitesse": machine.capteur_vitesse,
+        "capteur_pieces": machine.capteur_pieces,
+        "capteur_dispo": machine.capteur_dispo,
+        "capteur_qualite": machine.capteur_qualite,
+        "mock_live_data": mock_details
+    })
 
 # ── TRS History ─────────────────────────────────────────────
 
@@ -255,6 +306,51 @@ def update_profile(client):
             client.password = data["new_password"]
         else:
             return jsonify({"error": "Mot de passe actuel incorrect"}), 400
+    db.session.commit()
+    return jsonify({"status": "ok"})
+
+
+# ── IoT Ingestion (Node-RED / Raspberry Pi) ───────────────
+
+@api_bp.route("/ingest/machine/<int:machine_id>", methods=["POST"])
+def ingest_machine_data(machine_id):
+    """
+    Endpoint for Raspberry Pi / Node-RED to push real-time data.
+    X-API-KEY header is required for security.
+    """
+    # 1. Security Check
+    if request.headers.get("X-API-KEY") != Config.API_KEY:
+        return jsonify({"error": "Unauthorized: Invalid API Key"}), 403
+
+    # 2. Get Machine
+    machine = db.session.get(Machine, machine_id)
+    if not machine:
+        return jsonify({"error": "Machine not found"}), 404
+
+    # 3. Parse and Update Current State
+    data = request.get_json()
+    machine.trs = data.get("trs", machine.trs)
+    machine.tdo = data.get("tdo", machine.tdo)
+    machine.tp = data.get("tp", machine.tp)
+    machine.tq = data.get("tq", machine.tq)
+    machine.status = data.get("status", "online")
+
+    # 4. Hourly Snapshot Logic
+    # We only save a history record if the last one was more than 1 hour ago
+    last_record = TrsHistory.query.filter_by(machine_id=machine.id).order_by(TrsHistory.recorded_at.desc()).first()
+    now = datetime.utcnow()
+
+    if not last_record or (now - last_record.recorded_at).total_seconds() >= 3600:
+        new_history = TrsHistory(
+            machine_id=machine.id,
+            trs=machine.trs,
+            tdo=machine.tdo,
+            tp=machine.tp,
+            tq=machine.tq,
+            recorded_at=now
+        )
+        db.session.add(new_history)
+
     db.session.commit()
     return jsonify({"status": "ok"})
 

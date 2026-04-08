@@ -55,6 +55,12 @@ class Machine(db.Model):
     tp = db.Column(db.Float, default=0.0)
     tq = db.Column(db.Float, default=0.0)
     status = db.Column(db.String(20), default="offline")
+    
+    # New configurations
+    seuil_vibration = db.Column(db.Float, default=0.0)
+    seuil_piece_cm = db.Column(db.Float, default=0.0)
+    delai_mesures = db.Column(db.Integer, default=60) # In seconds
+    
     capteur_vitesse = db.Column(db.String(50))
     capteur_pieces = db.Column(db.String(50))
     capteur_dispo = db.Column(db.String(50))

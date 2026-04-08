@@ -76,7 +76,7 @@ function renderGauges() {
     grid.innerHTML = machines.map((m, idx) => {
         const trsClass = m.trs >= 85 ? 'badge-green' : m.trs >= 70 ? 'badge-yellow' : 'badge-red';
         return `
-        <div class="machine-gauge-card">
+        <a href="/machine/${m.id}" class="machine-gauge-card" style="display:block; text-decoration:none; color:inherit;">
             <div class="machine-gauge-header">
                 <div>
                     <div class="machine-gauge-name">${m.nom}</div>
@@ -109,7 +109,7 @@ function renderGauges() {
                     <div class="mini-gauge-label">TQ</div>
                 </div>
             </div>
-        </div>`;
+        </a>`;
     }).join('');
 
     // Render gauges after DOM update
@@ -171,3 +171,6 @@ function createMiniGauge(id, value) {
 
 // Boot
 loadDashboard();
+
+// Refresh data every 30 seconds
+setInterval(loadDashboard, 30000);

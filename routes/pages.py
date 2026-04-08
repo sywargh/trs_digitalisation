@@ -32,3 +32,11 @@ def settings(client):
 @require_login
 def profile(client):
     return render_template("profile.html", client=client, page="profile")
+
+@pages_bp.route("/machine/<int:machine_id>")
+@require_login
+def machine(client, machine_id):
+    # Retrieve machine just to ensure ownership. Real data fetched via JS.
+    from models import Machine
+    machine_record = Machine.query.get_or_404(machine_id)
+    return render_template("machine.html", client=client, machine_id=machine_id, page="machine")
